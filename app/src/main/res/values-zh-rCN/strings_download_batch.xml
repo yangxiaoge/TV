@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_batch_title">选择下载剧集</string>
+    <string name="download_select_all">全选</string>
+    <string name="download_unselect_all">取消全选</string>
+    <string name="download_start_selected">下载所选（%d）</string>
+    <string name="download_batch_resolving">正在解析 %d 集…</string>
+    <string name="download_batch_added">已加入 %d 个下载任务</string>
+    <string name="download_batch_empty">请先选择要下载的剧集</string>
+</resources>

@@ -12,6 +12,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.DialogEpisodeGridBinding;
+import com.fongmi.android.tv.ui.activity.DownloadActivity;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.fragment.EpisodeFragment;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -67,10 +68,19 @@ public class EpisodeGridDialog extends BaseBottomSheetDialog {
 
     @Override
     protected void initEvent() {
+        binding.downloadCurrent.setOnClickListener(v -> onDownloadCurrent());
+        binding.downloadList.setOnClickListener(v -> DownloadActivity.start(requireActivity()));
         getChildFragmentManager().setFragmentResultListener("result", this, (requestKey, bundle) -> {
             ((EpisodeAdapter.OnClickListener) requireActivity()).onItemClick(bundle.getParcelable("episode"));
             dismiss();
         });
+    }
+
+    private void onDownloadCurrent() {
+        FragmentActivity activity = requireActivity();
+        List<Episode> list = new ArrayList<>(episodes);
+        dismiss();
+        DownloadDialog.create().episodes(list).show(activity);
     }
 
     private void setSpanCount() {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_batch_title">Select Episodes</string>
+    <string name="download_select_all">Select All</string>
+    <string name="download_unselect_all">Clear</string>
+    <string name="download_start_selected">Download (%d)</string>
+    <string name="download_batch_resolving">Resolving %d episodes…</string>
+    <string name="download_batch_added">Added %d downloads</string>
+    <string name="download_batch_empty">Please select at least one episode</string>
+</resources>

@@ -17,6 +17,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/download"
+        android:icon="@drawable/ic_sync_download"
+        android:title="@string/app_download"
+        app:iconTint="@color/white"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/history"
         android:icon="@drawable/ic_action_history"
         android:title="@string/app_history"

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_download">Downloads</string>
+    <string name="download_add">Added to downloads</string>
+    <string name="download_exist">Already in downloads</string>
+    <string name="download_empty">No downloads yet</string>
+    <string name="download_local_unsupported">Local or proxy URL cannot be downloaded</string>
+    <string name="download_no_url">No playable URL available</string>
+    <string name="download_state_pending">Waiting</string>
+    <string name="download_state_downloading">Downloading</string>
+    <string name="download_state_paused">Paused</string>
+    <string name="download_state_error">Failed</string>
+    <string name="download_state_completed">Completed</string>
+    <string name="download_action_download">Download</string>
+    <string name="download_action_pause">Pause</string>
+    <string name="download_action_resume">Resume</string>
+    <string name="download_action_cancel">Cancel</string>
+    <string name="download_action_retry">Retry</string>
+    <string name="download_action_delete">Delete</string>
+    <string name="download_action_clear">Clear</string>
+    <string name="download_action_list">Downloads</string>
+    <string name="download_dialog_clear_title">Clear downloads</string>
+    <string name="download_dialog_clear_msg">Delete all download tasks and cached files?</string>
+    <string name="download_dialog_delete_msg">Delete \"%s\" and its local files?</string>
+    <string name="download_file_missing">Downloaded file no longer exists</string>
+    <string name="download_notify_channel">Video Downloads</string>
+    <string name="download_notify_progress">Downloading (%d%%)</string>
+    <string name="download_notify_complete">Download completed</string>
+    <string name="download_notify_error">Download failed</string>
+    <string name="download_expired">Link expired or unavailable (HTTP %d)</string>
+    <string name="download_space_low">Insufficient storage space</string>
+</resources>

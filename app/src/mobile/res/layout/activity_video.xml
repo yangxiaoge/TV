@@ -234,6 +234,16 @@
                             android:layout_weight="1" />
 
                         <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/download"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginEnd="12dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/download_action_download"
+                            android:src="@drawable/ic_sync_download"
+                            app:tint="@color/white" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
                             android:id="@+id/more"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

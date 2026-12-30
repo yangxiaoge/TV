@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_download">下載</string>
+    <string name="download_add">已加入下載佇列</string>
+    <string name="download_exist">該任務已在下載列表中</string>
+    <string name="download_empty">暫無下載任務</string>
+    <string name="download_local_unsupported">本地或代理位址不支援離線下載</string>
+    <string name="download_no_url">目前沒有可下載的播放位址</string>
+    <string name="download_state_pending">等待中</string>
+    <string name="download_state_downloading">下載中</string>
+    <string name="download_state_paused">已暫停</string>
+    <string name="download_state_error">下載失敗</string>
+    <string name="download_state_completed">已完成</string>
+    <string name="download_action_download">下載</string>
+    <string name="download_action_pause">暫停</string>
+    <string name="download_action_resume">繼續</string>
+    <string name="download_action_cancel">取消</string>
+    <string name="download_action_retry">重試</string>
+    <string name="download_action_delete">刪除</string>
+    <string name="download_action_clear">清空</string>
+    <string name="download_action_list">下載管理</string>
+    <string name="download_dialog_clear_title">清空下載</string>
+    <string name="download_dialog_clear_msg">確定刪除全部下載任務及本地快取檔案嗎？</string>
+    <string name="download_dialog_delete_msg">確定刪除「%s」及本地檔案嗎？</string>
+    <string name="download_file_missing">本地檔案已不存在</string>
+    <string name="download_notify_channel">影片下載</string>
+    <string name="download_notify_progress">正在下載（%d%%）</string>
+    <string name="download_notify_complete">下載完成</string>
+    <string name="download_notify_error">下載失敗</string>
+    <string name="download_expired">連結已失效（HTTP %d）</string>
+    <string name="download_space_low">儲存空間不足</string>
+</resources>
