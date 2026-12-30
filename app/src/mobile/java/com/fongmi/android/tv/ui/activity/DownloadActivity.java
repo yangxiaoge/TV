@@ -28,17 +28,32 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 离线视频下载管理页面
+ * 离线视频下载管理页面（支持一级剧集文件夹分组与二级剧集列表复用）
  */
 public class DownloadActivity extends BaseActivity implements DownloadAdapter.OnClickListener {
 
+    private static final String EXTRA_SERIES = "series_name";
+
     private ActivityDownloadBinding mBinding;
     private DownloadAdapter mAdapter;
+    private final Map<String, Download> mSpeedCache = new LinkedHashMap<>();
+    private String mSeriesName;
 
     public static void start(Activity activity) {
         activity.startActivity(new Intent(activity, DownloadActivity.class));
+    }
+
+    public static void openSeries(Activity activity, String seriesName) {
+        Intent intent = new Intent(activity, DownloadActivity.class);
+        intent.putExtra(EXTRA_SERIES, seriesName);
+        activity.startActivity(intent);
     }
 
     @Override
@@ -54,9 +69,17 @@ public class DownloadActivity extends BaseActivity implements DownloadAdapter.On
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        mSeriesName = getIntent().getStringExtra(EXTRA_SERIES);
         setSupportActionBar(mBinding.toolbar);
+        if (!TextUtils.isEmpty(mSeriesName)) mBinding.toolbar.setTitle(mSeriesName);
         setRecyclerView();
-        loadItems();
+        refreshList();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshList();
     }
 
     private void setRecyclerView() {
@@ -65,9 +88,37 @@ public class DownloadActivity extends BaseActivity implements DownloadAdapter.On
         mBinding.recycler.setAdapter(mAdapter = new DownloadAdapter(this));
     }
 
-    private void loadItems() {
+    private void refreshList() {
         DownloadManager.get();
-        mAdapter.setItems(Download.get());
+        List<Download> all = Download.get();
+        for (Download item : all) {
+            Download cached = mSpeedCache.get(item.getId());
+            if (cached != null && item.isDownloading()) item.setSpeed(cached.getSpeed());
+        }
+
+        List<DownloadAdapter.Entry> entries = new ArrayList<>();
+        if (!TextUtils.isEmpty(mSeriesName)) {
+            List<Download> episodes = new ArrayList<>();
+            for (Download item : all) {
+                if (mSeriesName.equals(item.getSeriesName())) episodes.add(item);
+            }
+            episodes.sort(Comparator.comparing(Download::getEpisodeLabel));
+            for (Download episode : episodes) entries.add(DownloadAdapter.Entry.ofItem(episode));
+        } else {
+            Map<String, List<Download>> grouped = new LinkedHashMap<>();
+            for (Download item : all) {
+                grouped.computeIfAbsent(item.getSeriesName(), k -> new ArrayList<>()).add(item);
+            }
+            for (Map.Entry<String, List<Download>> entry : grouped.entrySet()) {
+                List<Download> list = entry.getValue();
+                if (list.size() == 1) {
+                    entries.add(DownloadAdapter.Entry.ofItem(list.get(0)));
+                } else {
+                    entries.add(DownloadAdapter.Entry.ofGroup(new DownloadAdapter.Group(entry.getKey(), list)));
+                }
+            }
+        }
+        mAdapter.setEntries(entries);
         updateEmptyState();
     }
 
@@ -77,28 +128,43 @@ public class DownloadActivity extends BaseActivity implements DownloadAdapter.On
 
     private void onClear() {
         if (mAdapter.getItemCount() == 0) return;
-        if (mAdapter.isDelete()) {
+        if (!TextUtils.isEmpty(mSeriesName)) {
+            List<Download> seriesItems = new ArrayList<>();
+            for (Download item : Download.get()) {
+                if (mSeriesName.equals(item.getSeriesName())) seriesItems.add(item);
+            }
             new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.download_dialog_clear_title)
-                    .setMessage(R.string.download_dialog_clear_msg)
+                    .setTitle(R.string.download_dialog_delete_group_title)
+                    .setMessage(getString(R.string.download_dialog_clear_group_msg, mSeriesName))
                     .setNegativeButton(R.string.dialog_negative, null)
                     .setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
-                        DownloadManager.get().clearAll();
-                        mAdapter.clear();
-                        updateEmptyState();
+                        DownloadManager.get().deleteGroup(seriesItems);
+                        finish();
                     })
                     .show();
-        } else {
-            mAdapter.setDelete(true);
+            return;
         }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.download_dialog_clear_title)
+                .setMessage(R.string.download_dialog_clear_msg)
+                .setNegativeButton(R.string.dialog_negative, null)
+                .setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+                    mSpeedCache.clear();
+                    DownloadManager.get().clearAll();
+                    mAdapter.clear();
+                    updateEmptyState();
+                })
+                .show();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onDownloadEvent(DownloadEvent event) {
-        if (event.isRemoved()) mAdapter.remove(event.getItem());
-        else mAdapter.upsert(event.getItem());
-        if (mAdapter.getItemCount() == 0) mAdapter.setDelete(false);
-        updateEmptyState();
+        Download item = event.getItem();
+        if (item != null) {
+            if (event.isRemoved()) mSpeedCache.remove(item.getId());
+            else mSpeedCache.put(item.getId(), item);
+        }
+        refreshList();
     }
 
     @Override
@@ -128,9 +194,18 @@ public class DownloadActivity extends BaseActivity implements DownloadAdapter.On
     }
 
     @Override
-    public boolean onItemLongClick(Download item) {
-        mAdapter.setDelete(!mAdapter.isDelete());
-        return true;
+    public void onGroupClick(DownloadAdapter.Group group) {
+        openSeries(this, group.seriesName);
+    }
+
+    @Override
+    public void onGroupDelete(DownloadAdapter.Group group) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.download_dialog_delete_group_title)
+                .setMessage(getString(R.string.download_dialog_delete_group_msg, group.seriesName, group.items.size()))
+                .setNegativeButton(R.string.dialog_negative, null)
+                .setPositiveButton(R.string.dialog_positive, (dialog, which) -> DownloadManager.get().deleteGroup(group.items))
+                .show();
     }
 
     @Override

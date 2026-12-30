@@ -212,6 +212,21 @@ public class Download implements Diffable<Download> {
         return "application/x-mpegurl".equalsIgnoreCase(mimeType) || getUrl().toLowerCase().contains(".m3u8");
     }
 
+    /**
+     * 按最后一个空格拆分剧名，老数据无需迁移即可自动分组
+     */
+    public String getSeriesName() {
+        String name = getVodName().trim();
+        int idx = name.lastIndexOf(' ');
+        return idx > 0 ? name.substring(0, idx).trim() : name;
+    }
+
+    public String getEpisodeLabel() {
+        String name = getVodName().trim();
+        int idx = name.lastIndexOf(' ');
+        return idx > 0 ? name.substring(idx + 1).trim() : name;
+    }
+
     public Download save() {
         DownloadDatabase.get().getDownloadDao().insertOrUpdate(this);
         return this;

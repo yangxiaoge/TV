@@ -122,6 +122,21 @@ public class DownloadManager {
         schedule();
     }
 
+    public void deleteGroup(List<Download> items) {
+        if (items == null || items.isEmpty()) return;
+        for (Download item : items) {
+            if (item == null) continue;
+            String id = item.getId();
+            VideoDownloader downloader = active.remove(id);
+            if (downloader != null) downloader.cancel();
+            tasks.remove(id);
+            item.delete();
+            deleteDir(new File(getRootDir(), id));
+            DownloadEvent.remove(item);
+        }
+        schedule();
+    }
+
     public void clearAll() {
         for (VideoDownloader downloader : active.values()) downloader.cancel();
         active.clear();

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_group_summary">共 %1$d 集 · 已完成 %2$d 集</string>
+    <string name="download_group_summary_downloading">共 %1$d 集 · 已完成 %2$d 集 · 下载中 %3$d</string>
+    <string name="download_dialog_delete_group_title">删除剧集</string>
+    <string name="download_dialog_delete_group_msg">确定删除《%1$s》全部 %2$d 集及本地文件吗？</string>
+    <string name="download_dialog_clear_group_msg">确定清空《%1$s》全部剧集及本地文件吗？</string>
+</resources>

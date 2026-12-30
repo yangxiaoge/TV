@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_group_summary">%1$d eps · %2$d done</string>
+    <string name="download_group_summary_downloading">%1$d eps · %2$d done · %3$d active</string>
+    <string name="download_dialog_delete_group_title">Delete series</string>
+    <string name="download_dialog_delete_group_msg">Delete all %2$d episodes of \"%1$s\" and local files?</string>
+    <string name="download_dialog_clear_group_msg">Clear all episodes of \"%1$s\" and local files?</string>
+</resources>
