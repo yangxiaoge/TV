@@ -270,12 +270,21 @@ public class DownloadManager {
     }
 
     private String resolveFileName(String url, String fallbackId) {
-        String path = Uri.parse(url).getLastPathSegment();
-        if (!TextUtils.isEmpty(path) && path.contains(".")) {
-            String sanitized = path.replaceAll("[^a-zA-Z0-9._-]", "_");
-            if (!TextUtils.isEmpty(sanitized)) return sanitized;
-        }
-        return fallbackId + ".mp4";
+        Uri uri = Uri.parse(url);
+        String ext = extractVideoExtension(uri.getQueryParameter("filename"));
+        if (ext == null) ext = extractVideoExtension(uri.getLastPathSegment());
+        return fallbackId + "." + (ext == null ? "mp4" : ext);
+    }
+
+    private String extractVideoExtension(String name) {
+        if (TextUtils.isEmpty(name)) return null;
+        int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot >= name.length() - 1) return null;
+        String ext = name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT);
+        return switch (ext) {
+            case "mp4", "mkv", "webm", "mov", "avi", "flv", "ts" -> ext;
+            default -> null;
+        };
     }
 
     private boolean hasEnoughSpace() {
