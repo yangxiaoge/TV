@@ -276,7 +276,7 @@ public class DownloadManager {
         return fallbackId + "." + (ext == null ? "mp4" : ext);
     }
 
-    private String extractVideoExtension(String name) {
+    static String extractVideoExtension(String name) {
         if (TextUtils.isEmpty(name)) return null;
         int dot = name.lastIndexOf('.');
         if (dot < 0 || dot >= name.length() - 1) return null;
